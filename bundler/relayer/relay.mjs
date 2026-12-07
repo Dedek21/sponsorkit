@@ -26,12 +26,20 @@
  * It is NEVER printed or written anywhere else.
  *
  * UserOp JSON: EntryPoint v0.7 packed format (as produced by permissionless /
- * viem account-abstraction), OR the unpacked variant. Both are accepted:
+ * viem account-abstraction), OR the unpacked variant, OR the v0.8 decomposed
+ * format permissionless 0.5.x sends on the wire (factory/factoryData,
+ * paymaster/paymasterData + separate paymaster gas limits). All are accepted
+ * and normalized to the v0.7 packed struct before submission:
  *   packed:   { sender, nonce, initCode, callData, accountGasLimits,
  *               preVerificationGas, gasFees, paymasterAndData, signature }
  *   unpacked: { sender, nonce, initCode, callData, verificationGasLimit,
  *               callGasLimit, preVerificationGas, maxFeePerGas,
  *               maxPriorityFeePerGas, paymasterAndData, signature }
+ *   v0.8:     { sender, nonce, factory, factoryData, callData,
+ *               verificationGasLimit, callGasLimit, preVerificationGas,
+ *               maxFeePerGas, maxPriorityFeePerGas, paymaster, paymasterData,
+ *               paymasterVerificationGasLimit, paymasterPostOpGasLimit,
+ *               signature }
  * Hex strings may be "0x..." or bare numbers as decimal strings.
  */
 import { createPublicClient, createWalletClient, http, keccak256, encodeAbiParameters, encodePacked, encodeFunctionData, parseAbi, parseAbiParameters, isAddress, toHex } from "viem";
@@ -70,17 +78,43 @@ function isHex(s) {
   return typeof s === "string" && /^0x[0-9a-fA-F]*$/.test(s) && s.length % 2 === 0;
 }
 
-/** Normalize packed or unpacked v0.7 UserOp JSON into the packed struct. */
+const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
+
+/** Normalize packed or unpacked v0.7 UserOp JSON (or the v0.8 decomposed
+ *  format permissionless 0.5.x sends) into the v0.7 packed struct.
+ *  v0.8 -> v0.7: initCode = factory ++ factoryData; paymasterAndData =
+ *  paymaster ++ verificationGas(16B) ++ postOpGas(16B) ++ paymasterData.
+ *  The conversion must be exact — the owner signs the v0.7 packed hash. */
 export function normalizeUserOp(raw) {
   const errs = [];
   if (!raw || typeof raw !== "object") fail("userOp JSON must be an object");
   if (!isAddress(raw.sender)) errs.push("sender is not a valid address");
   if (raw.nonce === undefined) errs.push("missing nonce");
-  for (const f of ["initCode", "callData", "paymasterAndData", "signature"]) {
+  for (const f of ["initCode", "callData", "paymasterAndData", "signature", "factory", "factoryData", "paymaster", "paymasterData"]) {
     if (raw[f] !== undefined && !isHex(raw[f])) errs.push(`${f} is not valid hex`);
   }
   if (!raw.callData) errs.push("missing callData");
   if (!raw.signature || raw.signature === "0x") errs.push("missing signature — the UserOp must be signed by the account owner");
+
+  // --- v0.8 decomposed -> v0.7 packed (permissionless 0.5.x wire format) ---
+  let initCode = raw.initCode;
+  if (initCode === undefined && raw.factory !== undefined) {
+    if (raw.factory.toLowerCase() === ZERO_ADDRESS) initCode = "0x";
+    else initCode = raw.factory + (raw.factoryData || "0x").slice(2);
+  }
+  let paymasterAndData = raw.paymasterAndData;
+  if (paymasterAndData === undefined && raw.paymaster !== undefined) {
+    if (raw.paymaster.toLowerCase() === ZERO_ADDRESS) paymasterAndData = "0x";
+    else {
+      const ver = raw.paymasterVerificationGasLimit !== undefined ? toBig(raw.paymasterVerificationGasLimit) : 0n;
+      const post = raw.paymasterPostOpGasLimit !== undefined ? toBig(raw.paymasterPostOpGasLimit) : 0n;
+      paymasterAndData =
+        raw.paymaster +
+        toHex(ver, { size: 16 }).slice(2) +
+        toHex(post, { size: 16 }).slice(2) +
+        (raw.paymasterData || "0x").slice(2);
+    }
+  }
 
   let accountGasLimits, gasFees;
   if (raw.accountGasLimits && raw.gasFees) {
@@ -106,12 +140,12 @@ export function normalizeUserOp(raw) {
   const op = {
     sender: raw.sender,
     nonce: toBig(raw.nonce),
-    initCode: raw.initCode || "0x",
+    initCode: initCode || "0x",
     callData: raw.callData,
     accountGasLimits,
     preVerificationGas: toBig(raw.preVerificationGas),
     gasFees,
-    paymasterAndData: raw.paymasterAndData || "0x",
+    paymasterAndData: paymasterAndData || "0x",
     signature: raw.signature,
   };
   // Sanity: gas limits must be non-zero so the op can execute.

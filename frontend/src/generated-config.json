@@ -2,7 +2,7 @@
   "paymaster": "0x42fde424cc5e28a1d8eaf50a1a5448205673509e",
   "simpleAccountFactory": "0x4bee5c43aea747eb504250cb4ad28ba6543b9c20",
   "demoTarget": "0x4b038ad9860ad4fd6365f98ffc3d15a3b3affee7",
-  "bundlerUrl": "http://127.0.0.1:3000",
+  "bundlerUrl": "https://sponsorkit-bundler.dedek21.workers.dev/",
   "entryPoint": "0x0000000071727De22E5E9d8BAf0edAc6f37da032",
   "deployed": true
 }

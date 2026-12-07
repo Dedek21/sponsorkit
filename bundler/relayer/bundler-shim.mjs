@@ -219,12 +219,37 @@ async function submitUserOp(rawOp) {
     abi: ENTRYPOINT_ABI, functionName: "handleOps", args: [[op], relayer.address],
   });
   log(`submit ${hash} sender=${op.sender} nonce=${op.nonce}`);
+  // Bundle gas must cover the op's DECLARED gas limits, not just the
+  // estimated actual usage: the EntryPoint reverts AA95 ("out of gas") if
+  // the bundle tx does not carry enough gas to honor the op's verification +
+  // call + preVerification + paymaster limits (proven 2026-12-08: a 497k-limit
+  // bundle for a 1.12M-limit op reverted AA95 at 191,300 gas, while the
+  // eth_call simulation with a 2M gas cap succeeded). The RPC also requires
+  // balance >= gasLimit * maxFeePerGas at submission (executor topped up to
+  // 0.01293 PHRS 2026-12-08; a ~1.27M-limit tx at 2 gwei = 0.00254 PHRS fits).
+  const verGas = BigInt(op.accountGasLimits) >> 128n;
+  const callGas = BigInt(op.accountGasLimits) & ((1n << 128n) - 1n);
+  let pmVer = 0n, pmPost = 0n;
+  if (op.paymasterAndData.length >= 2 + 40 + 32 + 32) {
+    pmVer = BigInt("0x" + op.paymasterAndData.slice(2 + 40, 2 + 40 + 32));
+    pmPost = BigInt("0x" + op.paymasterAndData.slice(2 + 40 + 32, 2 + 40 + 64));
+  }
+  const opTotal = verGas + callGas + op.preVerificationGas + pmVer + pmPost;
+  let gasLimit = opTotal + 150000n; // op limits + handleOps overhead
+  try {
+    const est = await publicClient.estimateGas({ account: relayer.address, to: ENTRYPOINT, data });
+    const estLimit = (est * 120n) / 100n + 50000n;
+    if (estLimit > gasLimit) gasLimit = estLimit;
+  } catch {
+    /* keep the op-total limit */
+  }
+  log(`bundle gas limit ${gasLimit} (op total ${opTotal})`);
   let txHash;
   try {
     txHash = await walletClient.writeContract({
       address: ENTRYPOINT, abi: ENTRYPOINT_ABI, functionName: "handleOps",
       args: [[op], relayer.address],
-      gas: 1500000n, maxFeePerGas: 2000000000n, maxPriorityFeePerGas: 1000000000n,
+      gas: gasLimit, maxFeePerGas: 2000000000n, maxPriorityFeePerGas: 1000000000n,
     });
   } catch (e) {
     const diagnosis = await diagnoseHandleOps(op);

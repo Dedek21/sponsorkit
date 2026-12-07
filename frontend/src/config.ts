@@ -186,6 +186,26 @@ export const paymasterWriteAbi = [
   },
 ] as const
 
+/**
+ * SimpleAccountFactory counterfactual address — `getAddress(owner, salt)`.
+ * Used to precompute a fresh user's smart-account address: the Atlantic RPC
+ * returns EMPTY revert data for CREATE-style eth_calls, so permissionless
+ * cannot derive the address via getSenderAddress in the browser. Salt is
+ * 0, matching permissionless's `toSimpleSmartAccount` default index.
+ */
+export const factoryAbi = [
+  {
+    type: 'function',
+    name: 'getAddress',
+    stateMutability: 'view',
+    inputs: [
+      { name: 'owner', type: 'address' },
+      { name: 'salt', type: 'uint256' },
+    ],
+    outputs: [{ name: '', type: 'address' }],
+  },
+] as const
+
 export const erc20Abi = [
   {
     type: 'function',

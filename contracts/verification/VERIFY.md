@@ -54,3 +54,16 @@ Solidity (single file) → paste `QuotaPaymaster.flattened.sol` → compiler
   (3 attempts) and a direct curl/python POST with a browser User-Agent
   alike. Consistent with WAF/IP filtering of the VM's shared egress, not
   with wrong parameters. Retry from a normal browser/machine.
+
+## Update 2026-12-08 ~02:30 WIB (public-endpoint fixer)
+- The 403 is GONE: a JSON POST now reaches the API and returns **422**
+  (missing `module`/`action` fields — the API parses requests fine).
+- A full `verifysourcecode` POST (module=contract, flattened source,
+  compiler 0.8.24+commit.e11b9ed9, optimizer 200, cancun, ctor args above)
+  now fails backend-side: **HTTP 503 "no healthy upstream"** on GET
+  `getsourcecode`, and the POST connection is dropped
+  (`RemoteDisconnected`) — retried 3x, same result. The SocialScan
+  backend is unhealthy right now, not blocking us.
+- Script used: `/tmp/verify-attempt.py` (reads the flattened source,
+  posts JSON). Re-run it when the backend recovers, or use Option A/B
+  from a normal browser/machine. Verification is STILL NOT DONE.

@@ -201,3 +201,32 @@ if (!out.bundlerUrl && proofBundler) {
   writeFileSync(outPath, JSON.stringify(out, null, 2) + '\n')
   console.log(`[sync-config] bundlerUrl set from proof file: ${out.bundlerUrl}`)
 }
+
+// Public bundler endpoint (2026-12-08): the Cloudflare Worker at
+// sponsorkit-bundler.dedek21.workers.dev is LIVE and verified end-to-end.
+// The hosted frontend MUST use it — a public deployment cannot reach the
+// local shim on 127.0.0.1:3000. When bundler/public-endpoint.json records a
+// LIVE public URL, it wins over the proof file's localhost value (the local
+// shim is only a fallback now). VITE_BUNDLER_URL still wins at runtime via
+// config.ts if a build needs to override this.
+const publicEndpointPath = join(root, '..', 'bundler', 'public-endpoint.json')
+if (existsSync(publicEndpointPath)) {
+  try {
+    const pub = JSON.parse(readFileSync(publicEndpointPath, 'utf8'))
+    const status = typeof pub.status === 'string' ? pub.status.toUpperCase() : ''
+    const url = typeof pub.public_bundler_url === 'string' ? pub.public_bundler_url : ''
+    if (status.includes('LIVE') && url.startsWith('https://')) {
+      if (out.bundlerUrl !== url) {
+        out.bundlerUrl = url
+        writeFileSync(outPath, JSON.stringify(out, null, 2) + '\n')
+      }
+      console.log(`[sync-config] bundlerUrl set from LIVE public endpoint: ${url}`)
+    } else {
+      console.warn(
+        `[sync-config] public-endpoint.json is not LIVE (status=${JSON.stringify(pub.status)}); keeping bundlerUrl=${out.bundlerUrl || '(empty)'}`,
+      )
+    }
+  } catch (err) {
+    console.warn(`[sync-config] could not parse ${publicEndpointPath}: ${err.message}`)
+  }
+}

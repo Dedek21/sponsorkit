@@ -20,6 +20,7 @@ import { toSimpleSmartAccount } from 'permissionless/accounts'
 import {
   config,
   erc20Abi,
+  factoryAbi,
   paymasterAbi,
   paymasterWriteAbi,
   pharosAtlantic,
@@ -108,11 +109,26 @@ export type OwnerWalletClient = WalletClient<Transport, typeof pharosAtlantic, A
 
 export async function getSmartAccount(walletClient: OwnerWalletClient) {
   if (!config.deployed) throw new Error('Contracts not deployed yet.')
+  const owner = walletClient.account?.address
+  if (!owner) throw new Error('Connected wallet returned no address.')
+  // Precompute the counterfactual address via factory.getAddress(owner, 0)
+  // (salt 0 = permissionless's default index) and pass it as `address`:
+  // the Atlantic RPC returns EMPTY revert data for CREATE-style eth_calls,
+  // so permissionless's getSenderAddress derivation fails in the browser
+  // ("Failed to get sender address"). Passing `address` skips that call
+  // entirely (verified live 2026-12-08 via the public bundler test).
+  const address = await publicClient.readContract({
+    address: config.factoryAddress,
+    abi: factoryAbi,
+    functionName: 'getAddress',
+    args: [owner, 0n],
+  })
   return toSimpleSmartAccount({
     client: publicClient,
     owner: walletClient,
     entryPoint: { address: config.entryPoint, version: '0.7' },
     factoryAddress: config.factoryAddress,
+    address,
   })
 }
 
@@ -120,6 +136,11 @@ export async function getSmartAccount(walletClient: OwnerWalletClient) {
  * Custom paymaster for our QuotaPaymaster. It takes no paymasterData —
  * validation is purely "does this sender still have daily quota".
  * Gas limits are fixed estimates; the bundler re-estimates the op itself.
+ * NOTE: permissionless uses the STUB's limits for the final op, NOT the
+ * estimate's — so the stub must cover the worst case. postOp needs
+ * ~198,038 gas on a user's first sponsored tx (cold SSTOREs for the user +
+ * global daily buckets, measured live in proof run 5); 50,000 failed every
+ * new user's first op. 250,000 matches the proven proof-run value.
  */
 function quotaPaymaster() {
   const paymaster = config.paymasterAddress
@@ -127,7 +148,7 @@ function quotaPaymaster() {
     paymaster,
     paymasterData: '0x' as const,
     paymasterVerificationGasLimit: 100_000n,
-    paymasterPostOpGasLimit: 50_000n,
+    paymasterPostOpGasLimit: 250_000n,
   }
   return {
     getPaymasterData: async () => stub,

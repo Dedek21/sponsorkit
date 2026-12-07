@@ -1,0 +1,25 @@
+# SponsorKit local bundler shim — systemd service (fallback behind the public
+# Cloudflare Worker at https://sponsorkit-bundler.dedek21.workers.dev/).
+# Source of truth lives in the workspace; install with:
+#   sudo cp ~/workspace/pharos-challenge/bundler/sponsorkit-shim.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now sponsorkit-shim
+# Logs: /tmp/shim.log
+[Unit]
+Description=SponsorKit local bundler shim (Pharos Atlantic fallback)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/hatch/workspace/pharos-challenge/bundler
+ExecStart=/usr/bin/node relayer/bundler-shim.mjs --port 3000
+Restart=always
+RestartSec=5
+StandardOutput=append:/tmp/shim.log
+StandardError=append:/tmp/shim.log
+# Egress proxy vars (mode-600 file, never committed): without them Node's
+# fetch bypasses the VM egress proxy and TLS fails ("wrong version number").
+EnvironmentFile=/home/hatch/.config/sponsorkit/proxy.env
+
+[Install]
+WantedBy=multi-user.target
