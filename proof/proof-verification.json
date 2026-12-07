@@ -1,0 +1,112 @@
+{
+  "verifiedAt": "2026-12-07T18:50:41.616Z",
+  "rpc": "https://atlantic.dplabs-internal.com",
+  "explorer": "https://atlantic.pharosscan.xyz",
+  "hashes": {
+    "activation.deposit": {
+      "role": "activation.deposit",
+      "hash": "0xbd1c3a05bbed03a8ee28e862ca7660f8543aeb86390841767d55dbc23ee7ce20",
+      "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0xbd1c3a05bbed03a8ee28e862ca7660f8543aeb86390841767d55dbc23ee7ce20",
+      "rpc": {
+        "found": true,
+        "status": "success",
+        "blockNumber": "34142081",
+        "from": "0xb9ba1dc469024003c41518c3fcf8401dc3cdf499",
+        "to": "0x42fde424cc5e28a1d8eaf50a1a5448205673509e",
+        "gasUsed": "39368"
+      },
+      "explorer": {
+        "httpStatus": 200,
+        "pageContainsHash": true,
+        "url": "https://atlantic.pharosscan.xyz/tx/0xbd1c3a05bbed03a8ee28e862ca7660f8543aeb86390841767d55dbc23ee7ce20"
+      },
+      "verdict": "VERIFIED"
+    },
+    "activation.activate": {
+      "role": "activation.activate",
+      "hash": "0x4b745403562c6bb866fe9238b0771bc99ab2f4abe938eadb52e4d3583b34b0da",
+      "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0x4b745403562c6bb866fe9238b0771bc99ab2f4abe938eadb52e4d3583b34b0da",
+      "rpc": {
+        "found": true,
+        "status": "success",
+        "blockNumber": "34142085",
+        "from": "0xb9ba1dc469024003c41518c3fcf8401dc3cdf499",
+        "to": "0x42fde424cc5e28a1d8eaf50a1a5448205673509e",
+        "gasUsed": "47298"
+      },
+      "explorer": {
+        "httpStatus": 200,
+        "pageContainsHash": true,
+        "url": "https://atlantic.pharosscan.xyz/tx/0x4b745403562c6bb866fe9238b0771bc99ab2f4abe938eadb52e4d3583b34b0da"
+      },
+      "verdict": "VERIFIED"
+    },
+    "sponsored.0": {
+      "role": "sponsored.0",
+      "hash": "0x16a9eeacaf23319edab9ce5d7d52da893d22f50a3524ae66a8f03368d9e42909",
+      "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0x16a9eeacaf23319edab9ce5d7d52da893d22f50a3524ae66a8f03368d9e42909",
+      "rpc": {
+        "found": true,
+        "status": "success",
+        "blockNumber": "34142103",
+        "from": "0xd4c24916360bc9ec134888c476e9fe50b751f72a",
+        "to": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+        "gasUsed": "282006"
+      },
+      "explorer": {
+        "httpStatus": 200,
+        "pageContainsHash": true,
+        "url": "https://atlantic.pharosscan.xyz/tx/0x16a9eeacaf23319edab9ce5d7d52da893d22f50a3524ae66a8f03368d9e42909"
+      },
+      "verdict": "VERIFIED"
+    },
+    "sponsored.1": {
+      "role": "sponsored.1",
+      "hash": "0xe4c4801ac016d7e71f8f7fb17995c813f96e18a8a661cdb79874eeb05eecbb50",
+      "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0xe4c4801ac016d7e71f8f7fb17995c813f96e18a8a661cdb79874eeb05eecbb50",
+      "rpc": {
+        "found": true,
+        "status": "success",
+        "blockNumber": "34142115",
+        "from": "0xd4c24916360bc9ec134888c476e9fe50b751f72a",
+        "to": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+        "gasUsed": "133271"
+      },
+      "explorer": {
+        "httpStatus": 200,
+        "pageContainsHash": true,
+        "url": "https://atlantic.pharosscan.xyz/tx/0xe4c4801ac016d7e71f8f7fb17995c813f96e18a8a661cdb79874eeb05eecbb50"
+      },
+      "verdict": "VERIFIED"
+    },
+    "sponsored.2": {
+      "role": "sponsored.2",
+      "hash": "0x2536409c3dc7144e36abd8a27eafe17ab2744e6f5d0eae7616eaecd4895f93fc",
+      "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0x2536409c3dc7144e36abd8a27eafe17ab2744e6f5d0eae7616eaecd4895f93fc",
+      "rpc": {
+        "found": true,
+        "status": "success",
+        "blockNumber": "34142130",
+        "from": "0xd4c24916360bc9ec134888c476e9fe50b751f72a",
+        "to": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+        "gasUsed": "133239"
+      },
+      "explorer": {
+        "httpStatus": 200,
+        "pageContainsHash": true,
+        "url": "https://atlantic.pharosscan.xyz/tx/0x2536409c3dc7144e36abd8a27eafe17ab2744e6f5d0eae7616eaecd4895f93fc"
+      },
+      "verdict": "VERIFIED"
+    }
+  },
+  "balances": {
+    "accountB_EOA_PHRS_now": "0",
+    "accountB_smartAccount_PHRS_now": "0",
+    "recordedAfter_EOA_PHRS": "0",
+    "recordedAfter_smartAccount_PHRS": "0",
+    "stillZero": true
+  },
+  "allVerified": true,
+  "hashCount": 5,
+  "verifiedCount": 5
+}

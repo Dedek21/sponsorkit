@@ -1,0 +1,52 @@
+# SponsorKit — root .gitignore (Pharos "Build Gasless on Pharos")
+# SECURITY: this file is what stands between the key files below and a public repo.
+# Never remove a line from the KEYS section without a security review.
+# Verify before every push: `git status --porcelain` must show NO key files.
+
+# --- KEYS — never commit (local-only, mode 600) ---
+wallets/
+bundler/executor-key.json
+proof/account-b-key.json
+**/*-key.json
+**/executor-key.json
+**/deployer.json
+*.pem
+*.key
+id_rsa*
+id_ed25519
+.env
+.env.*
+!.env.example
+
+# --- Build / install artifacts ---
+node_modules/
+dist/
+dist-ssr/
+contracts/cache/
+contracts/out/
+contracts/broadcast/
+frontend/dist/
+proof/node_modules/
+sdk/node_modules/
+sdk/dist/
+
+# --- Logs / local state ---
+*.log
+logs/
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# --- Challenge working notes (local only, not part of the submission repo) ---
+build-log.md
+challenge-rules.md
+research.md
+
+# --- Stray local build outputs at tree root (forge run in the wrong dir) ---
+/cache/
+/out/
+
+# --- Research artifacts / runtime logs (local only, not in the repo) ---
+faucet/
+bundler/tunnel/

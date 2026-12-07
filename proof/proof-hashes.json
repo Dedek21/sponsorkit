@@ -1,0 +1,134 @@
+{
+  "generatedAt": "2026-12-07T18:49:09.125Z",
+  "dryRun": false,
+  "chain": "Pharos Atlantic Testnet",
+  "chainId": 688689,
+  "rpc": "https://atlantic.dplabs-internal.com",
+  "bundler": "http://localhost:3000",
+  "explorer": "https://atlantic.pharosscan.xyz",
+  "entryPoint": "0x0000000071727De22E5E9d8BAf0edAc6f37da032",
+  "accountA": "0xB9BA1dc469024003c41518C3FcF8401dc3cDF499",
+  "accountB": "0xe45A6C470E5f9599e51EB9B515E78eCd94980477",
+  "deployments": {
+    "factory": "0x4bee5c43aea747eb504250cb4ad28ba6543b9c20",
+    "paymaster": "0x42fde424cc5e28a1d8eaf50a1a5448205673509e",
+    "demoTarget": "0x4b038ad9860ad4fd6365f98ffc3d15a3b3affee7",
+    "usdc": "0xcfC8330f4BCAB529c625D12781b1C19466A9Fc8B"
+  },
+  "steps": {
+    "before": {
+      "balances": {
+        "blockNumber": "34142069",
+        "accountB_EOA_PHRS": "0",
+        "accountB_smartAccount": "0x5aDfA1689723E9846Ecd76EAdD09c5Ea0f12B753",
+        "accountB_smartAccount_PHRS": "0",
+        "accountB_EOA_USDC": "0",
+        "accountB_smartAccount_USDC": "0",
+        "smartAccount": "0x5aDfA1689723E9846Ecd76EAdD09c5Ea0f12B753"
+      },
+      "paymaster": {
+        "dailyGasCapWei": "5000000000000000",
+        "dailyTxCap": "3",
+        "globalDailyBudgetWei": "20000000000000000",
+        "spentGlobalTodayWei": "436235000000000",
+        "remainingGlobalTodayWei": "19563765000000000",
+        "sponsorDepositWei": "49259187000000000",
+        "sponsorDepositPHRS": "0.049259187"
+      },
+      "quota": {
+        "txCount": "0",
+        "txCap": "3",
+        "remainingTx": "3"
+      }
+    },
+    "controlPreActivation": {
+      "expected": "rejection (NotActivated)",
+      "result": "REJECTED as expected",
+      "error": "handleOps tx 0x58b67a56094e15db5295aa045d146eb17bc168e1004b069b29efe73a6d74b413 REVERTED on-chain (block 34142072, gasUsed 162174) | handleOps simulation reverted: FailedOpWithRevert: AA33 reverted / inner: NotActivated(0x5adfa1689723e9846ecd76eadd09c5ea0f12b753) | paymaster willPay reverted: NotActivated(0x5adfa1689723e9846ecd76eadd09c5ea0f12b753) | explorer https://atlantic.pharosscan.xyz/tx/0x58b67a56094e15db5295aa045d146eb17bc168e1004b069b29efe73a6d74b413"
+    },
+    "activation": {
+      "deposit": {
+        "hash": "0xbd1c3a05bbed03a8ee28e862ca7660f8543aeb86390841767d55dbc23ee7ce20",
+        "blockNumber": "34142081",
+        "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0xbd1c3a05bbed03a8ee28e862ca7660f8543aeb86390841767d55dbc23ee7ce20"
+      },
+      "setPolicy": {
+        "hash": null,
+        "note": "policy already 3 tx/user/day"
+      },
+      "activate": {
+        "hash": "0x4b745403562c6bb866fe9238b0771bc99ab2f4abe938eadb52e4d3583b34b0da",
+        "blockNumber": "34142085",
+        "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0x4b745403562c6bb866fe9238b0771bc99ab2f4abe938eadb52e4d3583b34b0da"
+      }
+    },
+    "controlPlainTx": {
+      "expected": "failure (insufficient funds)",
+      "result": "FAILED as expected",
+      "error": "RPC Request failed.\n\nURL: https://atlantic.dplabs-internal.com\nRequest body: {\"method\":\"eth_estimateGas\",\"params\":[{\"from\":\"0xe45A6C470E5f9599e51EB9B515E78eCd94980477\",\"maxFeePerGas\":\"0x47868c00\",\"maxPriorityFeePerGas\":\"0x0\",\"nonce\":\"0x0\",\"to\":\"0xB9BA1dc469024003c41518C3FcF8401dc3cDF499\",\"value\":\"0x5af3107a4000\"}]}\n \nEstimate Gas Arguments:\n  from:                  0xe45A6C470E5f9599e51EB9B515E78eCd94980477\n  to:                    0xB9BA1dc469024003c41518C3FcF8401dc3cDF499\n  value:             "
+    },
+    "usdcFunding": {
+      "note": "Account A USDC 0 < 3 — used DemoTarget variant",
+      "hash": null
+    },
+    "sponsored": [
+      {
+        "userOpHash": "0x664dca0bae12e19a2d3916972791bca87b999858b9a0453c78ec9b0edee050ef",
+        "txHash": "0x16a9eeacaf23319edab9ce5d7d52da893d22f50a3524ae66a8f03368d9e42909",
+        "blockNumber": "0x208f797",
+        "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0x16a9eeacaf23319edab9ce5d7d52da893d22f50a3524ae66a8f03368d9e42909",
+        "success": true
+      },
+      {
+        "userOpHash": "0xaecf16639467b8e7d52d3dca1140df090c66a24cf9023d5329c73b6f7a73face",
+        "txHash": "0xe4c4801ac016d7e71f8f7fb17995c813f96e18a8a661cdb79874eeb05eecbb50",
+        "blockNumber": "0x208f7a3",
+        "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0xe4c4801ac016d7e71f8f7fb17995c813f96e18a8a661cdb79874eeb05eecbb50",
+        "success": true
+      },
+      {
+        "userOpHash": "0x4614033e5bff87625fb8d4c880dedf8b9a1cf95da1e99aead87ae96698096360",
+        "txHash": "0x2536409c3dc7144e36abd8a27eafe17ab2744e6f5d0eae7616eaecd4895f93fc",
+        "blockNumber": "0x208f7b2",
+        "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0x2536409c3dc7144e36abd8a27eafe17ab2744e6f5d0eae7616eaecd4895f93fc",
+        "success": true
+      }
+    ],
+    "fourthAttempt": {
+      "expected": "rejection (QuotaExceeded)",
+      "result": "REJECTED as expected",
+      "error": "handleOps tx 0x6d396201be5756b75c4c1078a5977a80fd3454f4c947254e88c92c91184c3da6 REVERTED on-chain (block 34142141, gasUsed 82586) | handleOps simulation reverted: FailedOpWithRevert: AA33 reverted / inner: QuotaExceeded(0x5adfa1689723e9846ecd76eadd09c5ea0f12b753, 0x0000000000000000000000000000000000000003, 0x0000000000000000000000000000000000000003) | paymaster willPay reverted: QuotaExceeded(0x5adfa1689723e9846ecd76eadd09c5ea0f12b753, 0x0000000000000000000000000000000000000003, 0x0000000000000000000000000000000000000003) | explorer https://atlantic.pharosscan.xyz/tx/0x6d396201be5756b75c4c1078a5977a80fd3454f4c947254e88c92c91184c3da6"
+    },
+    "after": {
+      "balances": {
+        "blockNumber": "34142150",
+        "accountB_EOA_PHRS": "0",
+        "accountB_smartAccount": "0x5aDfA1689723E9846Ecd76EAdD09c5Ea0f12B753",
+        "accountB_smartAccount_PHRS": "0",
+        "accountB_EOA_USDC": "0",
+        "accountB_smartAccount_USDC": "0",
+        "smartAccount": "0x5aDfA1689723E9846Ecd76EAdD09c5Ea0f12B753"
+      },
+      "paymaster": {
+        "dailyGasCapWei": "5000000000000000",
+        "dailyTxCap": "3",
+        "globalDailyBudgetWei": "20000000000000000",
+        "spentGlobalTodayWei": "948705000000000",
+        "remainingGlobalTodayWei": "19051295000000000",
+        "sponsorDepositWei": "49230351000000000",
+        "sponsorDepositPHRS": "0.049230351"
+      },
+      "quota": {
+        "txCount": "3",
+        "txCap": "3",
+        "remainingTx": "0"
+      }
+    }
+  },
+  "verdict": {
+    "accountB_PHRS_still_zero": true,
+    "sponsoredSucceeded": 3,
+    "fourthRejected": true,
+    "controlPlainTxFailed": true
+  }
+}

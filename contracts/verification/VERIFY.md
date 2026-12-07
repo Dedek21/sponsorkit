@@ -1,0 +1,56 @@
+# Source verification — QuotaPaymaster (Atlantic Testnet)
+
+**Status: NOT verified yet.** Verification from the VM is blocked (see below).
+Do this once from a normal browser / non-VM machine.
+
+## Contract
+- Address: `0x42fde424cc5e28a1d8eaf50a1a5448205673509e`
+- Explorer: https://atlantic.pharosscan.xyz/address/0x42fde424cc5e28a1d8eaf50a1a5448205673509e
+- Source: `src/QuotaPaymaster.sol:QuotaPaymaster` (flattened copy in this dir:
+  `QuotaPaymaster.flattened.sol`, 466 lines, SPDX MIT)
+
+## Compiler settings (must match exactly)
+- Solidity `0.8.24+commit.e11b9ed9`
+- Optimizer: enabled, 200 runs
+- EVM version: cancun
+- License: MIT (3)
+
+## Constructor arguments (ABI-encoded, no 0x prefix)
+```
+0000000000000000000000000000000071727de22e5e9d8baf0edac6f37da032
+000000000000000000000000b9ba1dc469024003c41518c3fcf8401dc3cdf499
+0000000000000000000000000000000000000000000000000011c37937e08000
+0000000000000000000000000000000000000000000000000000000000000003
+00000000000000000000000000000000000000000000000000470de4df820000
+```
+As one string:
+`0000000000000000000000000000000071727de22e5e9d8baf0edac6f37da032000000000000000000000000b9ba1dc469024003c41518c3fcf8401dc3cdf4990000000000000000000000000000000000000000000000000011c37937e08000000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000470de4df820000`
+- Decoded: entryPoint `0x0000000071727De22E5E9d8BAf0edAc6f37da032`,
+  owner `0xB9BA1dc469024003c41518C3FcF8401dc3cDF499`,
+  policy `(dailyGasCap 5000000000000000, dailyTxCap 3, globalDailyBudget 20000000000000000)`
+
+## Option A — forge (from a normal machine, not this VM)
+```sh
+cd contracts
+forge verify-contract --chain-id 688689 --verifier blockscout \
+  --verifier-url "https://api.socialscan.io/pharos-atlantic-testnet/v1/explorer/command_api/contract" \
+  --compiler-version 0.8.24 --optimizer-runs 200 --evm-version cancun \
+  --constructor-args <hex above> \
+  0x42fde424cc5e28a1d8eaf50a1a5448205673509e src/QuotaPaymaster.sol:QuotaPaymaster
+```
+
+## Option B — explorer web form (browser)
+Open the contract address on atlantic.pharosscan.xyz → Verify & Publish →
+Solidity (single file) → paste `QuotaPaymaster.flattened.sol` → compiler
+0.8.24, optimizer on / 200 runs, EVM cancun → paste constructor args above.
+
+## Why not done from the VM (2026-12-08 01:2x WIB)
+- `https://atlantic.pharosscan.xyz/api` 404s (the explorer is a custom
+  SvelteKit app, not a Blockscout instance at /api).
+- The real backend is SocialScan:
+  `https://api.socialscan.io/pharos-atlantic-testnet/v1/explorer/command_api/contract`
+  (per AgentFOS docs). GETs to it return HTTP 200.
+- Every POST to it from this VM returns **403 Forbidden** — forge
+  (3 attempts) and a direct curl/python POST with a browser User-Agent
+  alike. Consistent with WAF/IP filtering of the VM's shared egress, not
+  with wrong parameters. Retry from a normal browser/machine.

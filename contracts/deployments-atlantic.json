@@ -1,0 +1,40 @@
+{
+  "status": "deployed",
+  "chainId": 688689,
+  "chain": "Pharos Atlantic Testnet",
+  "entryPoint": "0x0000000071727De22E5E9d8BAf0edAc6f37da032",
+  "usdc": "0xcfC8330f4BCAB529c625D12781b1C19466A9Fc8B",
+  "deployer": "0xB9BA1dc469024003c41518C3FcF8401dc3cDF499",
+  "factory": "0x4bee5c43aea747eb504250cb4ad28ba6543b9c20",
+  "paymaster": "0x42fde424cc5e28a1d8eaf50a1a5448205673509e",
+  "demoTarget": "0x4b038ad9860ad4fd6365f98ffc3d15a3b3affee7",
+  "sponsorDepositWei": "50000000000000000",
+  "policy": {
+    "dailyGasCapWei": "5000000000000000",
+    "dailyTxCap": 3,
+    "globalDailyBudgetWei": "20000000000000000"
+  },
+  "allowlist": [
+    "0x4b038ad9860ad4fd6365f98ffc3d15a3b3affee7",
+    "0xcfC8330f4BCAB529c625D12781b1C19466A9Fc8B"
+  ],
+  "explorer": "https://atlantic.pharosscan.xyz",
+  "txHashes": {
+    "factory": "0xf43c6386648806957d191d03424acdeea4e14a56a7eff0d0761a4053913cec3d",
+    "paymaster": "0xad65697795bfa1178cf038d18f1346e851c4d34a253776ce7402b3b59c4f3ba3",
+    "demoTarget": "0xe31de8df71c106a022d2953ab74814f5f4e198d0dfef1a7a58ed4b4c2c6cec53",
+    "setTargetsAllowed": "0x8b952fa86fdd38ced3e170b2044243830db73d7c5a4eab5a9c43a4a88fe262ef",
+    "deposit": "0x54f3bb862a92dee2a010eca1b20a93d56a20c4abe1e709d5f7fd0a394c547990",
+    "activate": "0xa5ce3dfcb4930468d9fcb95303e1c74cdc8855bc1615341372099ffabe0cbfa6",
+    "paymasterRedeploy": "0xa88f5ae3653335371b66fd899eabcfbb6aa523566e8f9beaf6931f5298c35f76",
+    "setTargetsAllowedV2": "0x9b001ddfb7cde6bf96d979333b6a87a752bddbbfe751d2d86bc434ceb8928ed9",
+    "depositV2": "0x17591198ff44e476ba3fc4ed81e50970ac5a590bad2b6d0128189f306a3fcf57",
+    "withdrawOldDeposit": "0x15e34fcf98ba7adee53bfadd7000b3c725081ab6a485ec3c0feaf5c15ba4e638"
+  },
+  "note": "Paymaster redeployed 2026-12-08 with fixed ValidationDataLib (canonical v0.7 layout). Factory + DemoTarget unchanged from the first deploy.",
+  "supersededPaymaster": {
+    "address": "0xc05e663579f513f7c2ce1e2aa3c9f2b353f55433",
+    "reason": "ValidationDataLib had validAfter/validUntil swapped vs canonical EIP-4337 v0.7 layout; every sponsored UserOp reverted AA32 on the real EntryPoint. Redeployed with the fix 2026-12-08.",
+    "withdrawTx": "0x15e34fcf98ba7adee53bfadd7000b3c725081ab6a485ec3c0feaf5c15ba4e638"
+  }
+}

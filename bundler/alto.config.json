@@ -1,0 +1,1 @@
+{"apiVersion":"v1,v2","blockTime":1000,"chainType":"default","codeOverrideSupport":true,"entrypoints":["0x0000000071727De22E5E9d8BAf0edAc6f37da032"],"gasPriceBump":"100","maxGasPerBundle":"16000000","maxGasPerUserOp":"16000000","minEntityStake":1,"minEntityUnstakeDelay":1,"port":3000,"rpcUrl":"https://atlantic.dplabs-internal.com","safeMode":true}

@@ -1,0 +1,13 @@
+{
+  "accountB": "0xe45A6C470E5f9599e51EB9B515E78eCd94980477",
+  "accountAActivationTx": "0x4b745403562c6bb866fe9238b0771bc99ab2f4abe938eadb52e4d3583b34b0da",
+  "accountBControlTx": "0x58b67a56094e15db5295aa045d146eb17bc168e1004b069b29efe73a6d74b413",
+  "accountBSponsoredTxs": [
+    "0x16a9eeacaf23319edab9ce5d7d52da893d22f50a3524ae66a8f03368d9e42909",
+    "0xe4c4801ac016d7e71f8f7fb17995c813f96e18a8a661cdb79874eeb05eecbb50",
+    "0x2536409c3dc7144e36abd8a27eafe17ab2744e6f5d0eae7616eaecd4895f93fc"
+  ],
+  "fourthAttemptDenialTx": "0x6d396201be5756b75c4c1078a5977a80fd3454f4c947254e88c92c91184c3da6",
+  "fourthAttemptDenialReason": "QuotaExceeded",
+  "ready": true
+}

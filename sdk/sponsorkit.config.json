@@ -1,0 +1,12 @@
+{
+  "_comment": "SponsorKit config — Pharos Atlantic Testnet (chain ID 688689). Paymaster/factory/demoTarget are zero addresses until the contracts are REALLY deployed on Atlantic; run `npm run sync-abi` (or `npm run build`) after deploy to fill them in automatically from contracts/deployments-atlantic.json. NOTE: a local-anvil simulation file is NOT a deployment — sync-abi refuses to copy predicted addresses (see scripts/sync-abi.mjs). You can also set them here by hand, or override any field with SPONSORKIT_PAYMASTER / SPONSORKIT_FACTORY / SPONSORKIT_DEMO_TARGET / SPONSORKIT_RPC_URL / SPONSORKIT_ENTRYPOINT / SPONSORKIT_BUNDLER_URL env vars. Never put a private key in this file.",
+  "bundlerUrl": "",
+  "chainId": 688689,
+  "demoTarget": "0x4b038ad9860ad4fd6365f98ffc3d15a3b3affee7",
+  "entryPoint": "0x0000000071727De22E5E9d8BAf0edAc6f37da032",
+  "explorerUrl": "https://atlantic.pharosscan.xyz",
+  "factory": "0x4bee5c43aea747eb504250cb4ad28ba6543b9c20",
+  "paymaster": "0x42fde424cc5e28a1d8eaf50a1a5448205673509e",
+  "rpcUrl": "https://atlantic.dplabs-internal.com",
+  "usdc": "0xcfC8330f4BCAB529c625D12781b1C19466A9Fc8B"
+}
