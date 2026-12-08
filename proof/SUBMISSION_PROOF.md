@@ -4,7 +4,7 @@
 **Track:** Track 1 — Custom willPay Policy Contract
 **Submission target:** by 16 Dec 2026
 **Repo:** <!-- filled at submission time (parent's job) — public GitHub repo URL + commit hash -->
-**Demo:** <!-- filled at submission time (parent's job) — deployed frontend URL -->
+**Demo:** https://spiffy-marshmallow-932434.netlify.app
 **Demo video:** <!-- filled at submission time (parent's job) — ≤2 min video/GIF link -->
 
 > **STATUS: LIVE PROOF — VERIFIED.**

@@ -22,10 +22,13 @@ afterwards, no gas prompt after activation.
 > rejected with `QuotaExceeded`, Account B at 0 PHRS throughout (see
 > [Submission proof](#submission-proof)). The SDK reads live on-chain state
 > and its live tests pass against the real paymaster.
-> Still pending: source verification on the explorer, the public frontend
-> URL, the demo video, and the timed 5-minute reproduction run. Each is
-> marked **TBD** below — nothing here claims a hash or URL that does not
-> exist yet.
+> Still pending: source verification on the explorer, the demo video, and
+> the timed 5-minute reproduction run. Each is marked **TBD** below —
+> nothing here claims a hash or URL that does not exist yet.
+>
+> **Live demo:** https://spiffy-marshmallow-932434.netlify.app — public
+> frontend (Netlify, no login required), built from this repo and pointed
+> at the live public bundler.
 
 ## Contents
 
@@ -357,6 +360,7 @@ artifacts in `contracts/broadcast/` were deleted at packaging time.
 
 ## Links
 
+- Live demo (public frontend): https://spiffy-marshmallow-932434.netlify.app
 - Challenge rules (Notion):
   https://daffy-helicona-72b.notion.site/Build-Gasless-on-Pharos-Developer-Challenge-42be6346f1e880538bc4d1da4389ca72
 - Challenge announcement (X): https://x.com/pharos_network/status/2129639871715451294
