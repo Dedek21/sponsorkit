@@ -25,10 +25,9 @@ afterwards, no gas prompt after activation.
 > Still pending: source verification on the explorer (the verify API
 > 403s POSTs from our VM — retried 2026-12-08 ~12:52 WIB, 403 back;
 > retry from a normal machine, see `contracts/verification/VERIFY.md`)
-> and the timed 5-minute reproduction run (blocked — the runtime's
-> execution-risk check stopped the run after the clone; it needs the
-> builder's explicit go-ahead to execute the cloned repo's build/test
-> steps. Clone alone took 3 s). The demo video is done — link below.
+> and the timed 5-minute reproduction run (done 2026-12-08 — run 2 passed
+> all steps in 1m 07s, see [5-minute reproduction](#5-minute-reproduction)).
+> The demo video is done — link below.
 > Nothing here claims a hash or URL that does not exist yet.
 >
 > **Live demo:** https://spiffy-marshmallow-932434.netlify.app — public
@@ -172,7 +171,7 @@ then make sure `forge` and `cast` are on your `PATH`), `git`, `curl`.
 > files — even though a dry-run sends nothing. The script now loads keys
 > only for a live run (see the note in `proof/run-proof.mjs`), and the
 > README below documents key generation for the live path instead.
-> Total for steps 1–3 + 6–8: **TBD — filled in after run 2** (target ≤ 5 min).
+> Total for steps 1–3 + 6–8: **1m 07s** (run 2, 2026-12-08 — step-sum; wall 2m 16s including one VM /tmp-full incident, see `proof/repo-checklist.md` §3). Target ≤ 5 min: **MET**.
 
 ```sh
 # 1. Clone

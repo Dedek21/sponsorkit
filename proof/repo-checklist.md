@@ -26,27 +26,30 @@
 - **Reusability & integration (20%):** contracts + bundler + frontend + SDK (pending) + a genuine 5-min reproduction path — **but the reproduction path has NOT been tested end-to-end yet** (see §3).
 - **UX & polish (15%):** summary is sharp; demo script has no dead time; frontend has quota panel + honest errors. **But: frontend URL + video do not exist yet.**
 
-## 3. 5-minute reproduction path — TEST STATUS: 🟡 RUN 1 FAILED 3 STEPS (fixed); RUN 2 PENDING
+## 3. 5-minute reproduction path — TEST STATUS: ✅ PASSED (run 2, 2026-12-08, total 1m 07s ≤ 5 min)
 
 **Run 1 (2026-12-08 ~13:07–13:13 WIB, fresh dir `/tmp/sponsorkit-repro-20261208-1310`, HEAD `062f3fe2` confirmed):** followed the README literally. Clone 3 s, `forge build` 3 s, `forge test` 39/39 pass <1 s, `verify-proof.mjs` exit 0 (5/5 VERIFIED) in 8 s — but three steps FAILED as written:
 - Step 3 (configure): no `PRIVATE_KEY` field in `.env.example`; nothing in the repo loads `.env`.
 - Step 6 (bundler): `./start.sh` → "Permission denied" (mode 100644 in repo); `bash start.sh` → "ERROR: executor key file not found: ./executor-key.json". Alto with a fresh throwaway executor key exits 1 after ~12 s ("Failed to deploy PimlicoSimulations contract — TransactionExecutionError: JSON is not a valid request object", errcode 80004 INVALID_ACCOUNT_ADDRESS). Alto with `--deploy-simulations-contract false` starts and answers `eth_chainId` 0xa8231 but cannot estimate/submit. The local shim starts in ~2 s and answers `eth_chainId` 0xa8231 + `eth_supportedEntryPoints` [EntryPoint v0.7].
 - Step 7 (dry-run): `ERROR: Account A (deployer) key file not found: .../wallets/deployer.json` — the script loaded both keys before any dry-run logic.
+
+**Run 2 (2026-12-08 ~13:15–13:22 WIB, fresh dir `/tmp/sponsorkit-repro-20261208-1330`, HEAD `1aebb238` — the fixed commit):** followed ONLY the fixed README. ALL steps passed. Step-sum total **1m 07s** (wall 2m 16s including one environment incident, see below). Dry-run needed NO keys and did NOT touch the live `proof-hashes.json` (checksum verified unchanged; plan went to `proof-hashes.dry-run.json`). `verify-proof.mjs` exit 0, 5/5 VERIFIED. One environment incident, NOT a repo bug: run 2's first bundler `npm install` failed after 8 s because the VM's `/tmp` (512 MB tmpfs) was 100% full from run 1's leftover clone (445 MB of node_modules); after deleting it, the redo install took 33 s and passed. A fresh machine with free disk will see a single install of ~10–33 s.
+
 Fixes (all in the repo, 2026-12-08): README steps 3 + 6 rewritten; `run-proof.mjs` loads keys live-only AND its dry-run writes proof-hashes.dry-run.json instead of clobbering proof-hashes.json (which broke step 8); `bundler/start.sh` made executable; `bundler/README.md` §1 corrected. Run 2 repeats from scratch following ONLY the fixed README.
 
 ### Protocol (fresh account, following ONLY the README)
 
 | Step | Command / action | Run 1 | Run 2 |
 |---|---|---|---|
-| 1. Clone | `git clone <repo-url> && cd sponsorkit` (HEAD 062f3fe2) | 3 s ✅ | __:__ |
-| 2. Contracts | `cd contracts && forge build && forge test` (no `forge install` — lib vendored) | build 3 s ✅, test 39/39 <1 s ✅ | __:__ |
-| 3. Configure | Set `BUNDLER_URL` (public Worker); keys only for live runs (see README) | ❌ no PRIVATE_KEY field; nothing reads .env | __:__ |
+| 1. Clone | `git clone <repo-url> && cd sponsorkit` (HEAD 1aebb238) | 3 s ✅ | 5 s ✅ |
+| 2. Contracts | `cd contracts && forge build && forge test` (no `forge install` — lib vendored) | build 3 s ✅, test 39/39 <1 s ✅ | build 3 s ✅, test 39/39 <1 s ✅ |
+| 3. Configure | Set `BUNDLER_URL` (public Worker); keys only for live runs (see README) | ❌ no PRIVATE_KEY field; nothing reads .env | 0 s ✅ |
 | 4. Deploy | `node deploy-atlantic.mjs` (excluded — faucet-dependent) | — (excluded) | — (excluded) |
 | 5. Fund + activate | Live proof flow (excluded — needs funded deployer) | — (excluded) | — (excluded) |
-| 6. Bundler | Generate executor key; start shim; `eth_chainId` → 0xa8231 (Alto does NOT work — see README) | ❌ start.sh not executable; no key file; Alto exits 1 | __:__ |
-| 7. Proof dry-run | `cd proof && npm install && node run-proof.mjs --dry-run` (sends nothing) | ❌ deployer key file not found | __:__ |
-| 8. Verify | `node verify-proof.mjs` — must exit 0 | 8 s ✅ 5/5 VERIFIED | __:__ |
-| **Total (1–3 + 6–8)** | **Target: ≤ 5 min** | **n/a (3 steps failed)** | **__:__** |
+| 6. Bundler | Generate executor key; start shim; `eth_chainId` → 0xa8231 (Alto does NOT work — see README) | ❌ start.sh not executable; no key file; Alto exits 1 | keygen 0 s + npm install 33 s + shim start ~5 s ✅ |
+| 7. Proof dry-run | `cd proof && npm install && node run-proof.mjs --dry-run` (sends nothing) | ❌ deployer key file not found | npm install 4 s + dry-run 10 s ✅ exit 0, no keys, live proof untouched |
+| 8. Verify | `node verify-proof.mjs` — must exit 0 | 8 s ✅ 5/5 VERIFIED | 7 s ✅ 5/5 VERIFIED |
+| **Total (1–3 + 6–8)** | **Target: ≤ 5 min** | **n/a (3 steps failed)** | **1m 07s ✅** |
 
 **Rules for the timed run:** fresh account, no prior knowledge, only the README.
 Every step that fails or is unclear gets FIXED in the README/code and the run is
