@@ -67,3 +67,22 @@ Solidity (single file) → paste `QuotaPaymaster.flattened.sol` → compiler
 - Script used: `/tmp/verify-attempt.py` (reads the flattened source,
   posts JSON). Re-run it when the backend recovers, or use Option A/B
   from a normal browser/machine. Verification is STILL NOT DONE.
+
+## Update 2026-12-08 ~12:52 WIB (retry)
+- Recreated the script durably at
+  `contracts/verification/verify-attempt.py` (the /tmp copy was cleaned).
+- GET `getsourcecode` now returns **HTTP 200** but body
+  `{"message":"the action is error","status":"0"}` — no SourceCode
+  returned, so status is still NOT verified (different from the 503 at
+  02:30; the action itself is rejected or the backend is degraded).
+- Full `verifysourcecode` POST (same payload as 02:30): **HTTP 403
+  Forbidden** on all 3 attempts (30s apart), body
+  `<!doctype html>...<title>403</title>403 Forbidden`. The 403 that was
+  gone at 02:30 is BACK — WAF/IP filtering of the VM's shared egress
+  again, not a parameter problem.
+- Forge Option A (`forge verify-contract`, blockscout verifier): also
+  **403 Forbidden** on all 6 internal retries, same HTML body.
+- Status: **STILL NOT VERIFIED.** Blocker is the VM egress 403 (plus an
+  inconclusive getsourcecode response). Unblocks: retry later from this
+  VM in case the WAF rule lifts again (it did briefly at ~02:30), or do
+  Option A/B from a normal browser/machine.

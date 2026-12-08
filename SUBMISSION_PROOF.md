@@ -5,7 +5,7 @@
 **Submission target:** by 16 Dec 2026
 **Repo:** <!-- filled at submission time (parent's job) — public GitHub repo URL + commit hash -->
 **Demo:** https://spiffy-marshmallow-932434.netlify.app
-**Demo video:** <!-- filled at submission time (parent's job) — ≤2 min video/GIF link -->
+**Demo video:** https://sponsorkit-demo.dedek21.workers.dev/demo.mp4 (119.97 s, MP4)
 
 > **STATUS: LIVE PROOF — VERIFIED.**
 > This file records the clean single-run proof (run 7) executed live on
@@ -226,3 +226,43 @@ reasons from raw RPC revert data. Receipts are persisted to
 - `proof/proof-verification.json` — machine-readable verification (generated 2026-12-07T18:50:41Z)
 - `proof/account-b.json` — Account B public address (no secrets)
 - `proof/account-b-key.json` — Account B private key, **mode 600, NEVER committed** (see repo `.gitignore`)
+
+## 12. Demo video run — second live demonstration (fresh Account B, 2026-12-08)
+
+The demo video (https://sponsorkit-demo.dedek21.workers.dev/demo.mp4,
+119.97 s, MP4 1280×950) was recorded 2026-12-08 ~05:54–05:56 WIB from a
+**second live run** with a fresh demo Account B, against the same
+QuotaPaymaster (`0x42fde424…`) and the **public** bundler
+(https://sponsorkit-bundler.dedek21.workers.dev/). The canonical submission
+proof remains run 7 (§1–§8) with the assigned Account B
+`0x5aDfA1689723E9846Ecd76EAdD09c5Ea0f12B753`; this run re-proves the same
+flow end-to-end so the video shows a real activation happening live.
+Machine-readable record: `proof/demo-run-hashes.json` (runner:
+`proof/demo-run.mjs`, a copy of `run-proof.mjs` pointed at the demo
+Account B and the public bundler). Every hash below was re-checked live
+against the Atlantic RPC (receipt status + block) before the video was cut.
+
+| Role | Address |
+|---|---|
+| Demo Account B (sponsored user, fresh) | EOA `0x0Cd4ad2D479dC20a5893f5A55B7f923c39c10716` |
+| Demo Account B smart account | `0xE4febaE3adC432982357D0FE7911d0Cf9e609B5B` |
+| Account A (sponsor / activator) | `0xB9BA1dc469024003c41518C3FcF8401dc3cDF499` (same as run 7) |
+
+| Step | Hash | Block | Result |
+|---|---|---|---|
+| Pre-activation control (sponsored UserOp before activation) | `0x549112180e4f927c0c842ea64ddb0f425dd631325197d724935ed5c7ac41dded` | 34170772 | REVERTED on-chain, status 0 — `NotActivated(0xe4febae3adc432982357d0fe7911d0cf9e609b5b)` |
+| Deposit top-up (+0.002175541 PHRS, to 0.05 target) | `0xc66a205c3b9b5dc814e6ae8f2a0c2866dc7f3399869588ca06bd55307017e644` | 34170783 | Success |
+| `activate(demo B smart account)` | `0xccadf874dfbad1d78d331af18a8dbd3cc8dd1010c579b1b27482a8cd996f4290` | 34170787 | Success |
+| Sponsored tx 1 — `DemoTarget.increment()` | UserOp `0xcea9f077717c4668434aa0c16d6f44aa588158d6c6a0b1541d71ad87e3242feb`, bundle `0xe58264c1322be13de40de629d903b61be28b4a3b65e4d12129a2c065f2fdb1a3` | 34170806 | Success, quota → 1/3 |
+| Sponsored tx 2 — `DemoTarget.increment()` | UserOp `0x3a89c87d9d93bf0c7947c76faea945f23fe847dfefc8963eb6ee05b651d12d21`, bundle `0x33ba00ba4c02fd588f4b64765b1d19b3b810ff7ddc00940ae15aeffd2536bdf7` | 34170821 | Success, quota → 2/3 |
+| Sponsored tx 3 — `DemoTarget.increment()` | UserOp `0xe01eade710cd654501d8cf8fd00ccf52da262a443f21f2ec798bc1c7347bc1a1`, bundle `0x8ebd026400e83d76a4840fe46f9efd02f61e74d2fe32102523950d0916cc0ff6` | 34170833 | Success, quota → 3/3 |
+| 4th attempt | `0x589710e7fa7264312d33dc259a449f064f797e524599aad45deb9bdeeb8291a6` | 34170845 | REVERTED on-chain, status 0 — `QuotaExceeded(0xe4febae3adc432982357d0fe7911d0cf9e609b5b, 3, 3)` |
+
+Balances: demo Account B EOA **0 PHRS** and smart account **0 PHRS** before
+and after (blocks 34170768 / 34170853); `txsUsedToday(demo B smart)` = **3**;
+paymaster deposit 0.047824459 → 0.049227446 PHRS; `spentGlobalToday`
+0 → 0.000512436 PHRS. Plain-EOA control tx from demo B failed as expected
+(0 PHRS, `eth_estimateGas` reverts). DemoTarget variant used (Account A
+holds 0 testnet USDC — same honest blocker as §6). Video frames are real
+headless-browser captures of the live frontend and the PharosScan pages for
+these hashes, with the hashes captioned on screen.

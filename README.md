@@ -22,9 +22,14 @@ afterwards, no gas prompt after activation.
 > rejected with `QuotaExceeded`, Account B at 0 PHRS throughout (see
 > [Submission proof](#submission-proof)). The SDK reads live on-chain state
 > and its live tests pass against the real paymaster.
-> Still pending: source verification on the explorer, the demo video, and
-> the timed 5-minute reproduction run. Each is marked **TBD** below —
-> nothing here claims a hash or URL that does not exist yet.
+> Still pending: source verification on the explorer (the verify API
+> 403s POSTs from our VM — retried 2026-12-08 ~12:52 WIB, 403 back;
+> retry from a normal machine, see `contracts/verification/VERIFY.md`)
+> and the timed 5-minute reproduction run (blocked — the runtime's
+> execution-risk check stopped the run after the clone; it needs the
+> builder's explicit go-ahead to execute the cloned repo's build/test
+> steps. Clone alone took 3 s). The demo video is done — link below.
+> Nothing here claims a hash or URL that does not exist yet.
 >
 > **Live demo:** https://spiffy-marshmallow-932434.netlify.app — public
 > frontend (Netlify, no login required), built from this repo and pointed
@@ -135,7 +140,8 @@ was withdrawn — now 0). Live deposit at proof time: 0.049230351 PHRS.
 - Assigned Account B (sponsored user): EOA `0xe45A6C470E5f9599e51EB9B515E78eCd94980477`, smart account `0x5aDfA1689723E9846Ecd76EAdD09c5Ea0f12B753`
 - Full machine-readable record: `contracts/deployments-atlantic.json`
 - Source verification on the explorer: **TBD** — the verify API rejects
-  POSTs from our VM (403; GETs work, endpoint is correct — see
+  POSTs from our VM (403 again as of 2026-12-08 ~12:52 WIB; it briefly
+  cleared at ~02:30; GET `getsourcecode` returns an action error — see
   `contracts/verification/VERIFY.md` for the exact retry command,
   constructor args, and flattened source). Until it lands, read contract
   state with `cast call` (see [Judge verification steps](#judge-verification-steps)).
@@ -148,10 +154,13 @@ to run from this README alone, with a fresh throwaway account.
 
 > **Honest status: the timed run has NOT been executed yet.** The steps
 > below are the real commands (each individually verified), but no
-> from-scratch timed run with a fresh account has been completed. When it
-> is run, timings go in the table in `proof/repo-checklist.md` §3 and any
-> failing step gets fixed here. Do not treat this section as "tested" until
-> then.
+> from-scratch timed run with a fresh account has been completed. A run
+> was attempted 2026-12-08 ~12:52 WIB: the clone took 3 s, then the
+> runtime's execution-risk check stopped the run before any build/test
+> step — it needs the builder's explicit go-ahead to execute the cloned
+> repo's build/test/install steps. When it is run, timings go in the table
+> in `proof/repo-checklist.md` §3 and any failing step gets fixed here. Do
+> not treat this section as "tested" until then.
 
 ```sh
 # 1. Clone
@@ -310,13 +319,23 @@ Live test evidence (run 2026-12-08, against the deployed paymaster):
 | **Correctness & gasless proof — 40%** | Live Atlantic deployment; Account B stays 0 PHRS; sponsored tx hashes + control tx + activation tx in `SUBMISSION_PROOF.md`; every hash re-verified by `proof/verify-proof.mjs` (RPC receipt + explorer), 5/5 VERIFIED. |
 | **Quota & abuse protection — 25%** | 3 boundaries enforced on-chain (per-user tx quota, per-user gas cap, global daily budget) + activation gate + target allowlist; 4th-attempt denial reverts with `QuotaExceeded`; quota state readable live (`txsUsedToday`, `remainingGlobalToday`). |
 | **Reusability & integration — 20%** | Clean repo; this README; config examples; minimal deps (contracts: Foundry + vendored stdlib; SDK: viem only; frontend: Vite + viem); 5-minute reproduction path; bonus reusable piece: the `sponsorkit` SDK/CLI (quota reads, `preflight()`, sponsored-UserOp assembly) usable by any Atlantic builder. |
-| **UX & polish — 15%** | Dashboard with quota counter, activation status, honest errors (revert reasons surfaced verbatim), Proof panel with explorer links; "activate once, run gasless afterwards — no gas prompt after activation". Demo video ≤ 2 min (TBD). |
+| **UX & polish — 15%** | Dashboard with quota counter, activation status, honest errors (revert reasons surfaced verbatim), Proof panel with explorer links; "activate once, run gasless afterwards — no gas prompt after activation". Demo video 119.97 s (link below). |
 
 ## Demo video
 
-**TBD** — script ready at `proof/demo-script.md` (6 shots, 120 s budget:
-activate once, then run gasless). Recording is a browser task; the link goes
-here when it lands.
+**Done — 119.97 s:** https://sponsorkit-demo.dedek21.workers.dev/demo.mp4
+(MP4, 1280×950, 1.4 MB, hosted on Cloudflare Workers + KV).
+
+Recorded 2026-12-08 from a second live run with a fresh demo Account B
+(EOA `0x0Cd4ad2D479dC20a5893f5A55B7f923c39c10716`, smart account
+`0xE4febaE3adC432982357D0FE7911d0Cf9e609B5B`) against the same paymaster
+and the public bundler: pre-activation control rejected (`NotActivated`),
+one paid activation, 3 sponsored `DemoTarget.increment()` txs, 4th attempt
+rejected (`QuotaExceeded`), demo Account B at 0 PHRS throughout. Every hash
+in the video is in `proof/demo-run-hashes.json` and §12 of
+`SUBMISSION_PROOF.md`; the canonical submission proof (run 7, assigned
+Account B `0x5aDfA1689723E9846Ecd76EAdD09c5Ea0f12B753`) is unchanged.
+Script: `proof/demo-script.md`; runner: `proof/demo-run.mjs`.
 
 ## Submission proof
 

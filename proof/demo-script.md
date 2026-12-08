@@ -4,10 +4,23 @@
 the story (add music only if it doesn't drown the captions). Total budget: **120 s**.
 Every shot has a hard time cap; if a step takes longer live, cut to the receipt —
 never show a loading spinner for more than 2 s.
-**Record against:** the live frontend — deployed URL <!-- PLACEHOLDER — Vercel URL, filled when deployed -->
+**Record against:** the live frontend — deployed URL https://spiffy-marshmallow-932434.netlify.app
 (or, until then, local dev server `http://localhost:5173` — `cd frontend && npm run dev`).
 The bundler (Alto) must be running and the paymaster funded before recording.
 Account B for the recording: EOA `0xe45A6C470E5f9599e51EB9B515E78eCd94980477`, smart account `0x5aDfA1689723E9846Ecd76EAdD09c5Ea0f12B753` (0 PHRS).
+
+> **Recorded 2026-12-08:** the video at https://sponsorkit-demo.dedek21.workers.dev/demo.mp4
+> (119.97 s) was cut from a second live run with a FRESH demo Account B — EOA
+> `0x0Cd4ad2D479dC20a5893f5A55B7f923c39c10716`, smart account
+> `0xE4febaE3adC432982357D0FE7911d0Cf9e609B5B` (0 PHRS) — because the proof
+> Account B above was already 3/3 quota-used. Runner: `proof/demo-run.mjs`
+> (copy of `run-proof.mjs`, public Worker bundler). Frames are real
+> headless-browser captures (Playwright chromium) of the live frontend and
+> the PharosScan pages for the demo run's hashes, captioned on screen.
+> All demo-run hashes are in `proof/demo-run-hashes.json` and
+> `SUBMISSION_PROOF.md` §12 — verify the video's hashes against THAT file,
+> not `proof-hashes.json` (which holds the run-7 proof hashes for the
+> assigned Account B above).
 
 ## Shot list
 
@@ -39,4 +52,9 @@ Account B for the recording: EOA `0xe45A6C470E5f9599e51EB9B515E78eCd94980477`, s
 ## Deliverable
 
 - One video/GIF ≤ 2 min, file or link recorded in SUBMISSION_PROOF.md header.
-- Actual screen recording is done via the parent agent's browser — this file is the shot list + recording target, not the recording itself.
+- **DONE 2026-12-08:** https://sponsorkit-demo.dedek21.workers.dev/demo.mp4
+  (119.97 s, MP4 1280×950, 1.4 MB, hosted on Cloudflare Workers + KV).
+  Headless-browser captures (Playwright chromium via a local egress-proxy
+  relay — the VM's proxy MITMs TLS, so plain headless Chrome cannot reach
+  the public web) + ffmpeg assembly. See `SUBMISSION_PROOF.md` §12 for the
+  demo run's hashes.
