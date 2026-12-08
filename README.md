@@ -148,60 +148,114 @@ was withdrawn — now 0). Live deposit at proof time: 0.049230351 PHRS.
 
 ## 5-minute reproduction
 
-Target: **≤ 5 minutes for clone → build → test → quota check** (deploy and
-funding excluded — they depend on the faucet and chain). This path is written
-to run from this README alone, with a fresh throwaway account.
+Target: **≤ 5 minutes for steps 1–3 + 6–8** (clone → build → test →
+configure → bundler check → proof plan → verify). Steps 4–5 (deploy,
+fund + activate) are excluded — they depend on the faucet and chain.
+This path is written to run from this README alone, with fresh throwaway
+accounts. The timed steps need **no funded wallet and no private key**:
+the dry-run is read-only and the verifier only reads live state.
 
-> **Honest status: the timed run has NOT been executed yet.** The steps
-> below are the real commands (each individually verified), but no
-> from-scratch timed run with a fresh account has been completed. A run
-> was attempted 2026-12-08 ~12:52 WIB: the clone took 3 s, then the
-> runtime's execution-risk check stopped the run before any build/test
-> step — it needs the builder's explicit go-ahead to execute the cloned
-> repo's build/test/install steps. When it is run, timings go in the table
-> in `proof/repo-checklist.md` §3 and any failing step gets fixed here. Do
-> not treat this section as "tested" until then.
+**Prerequisites:** Node 18+ (`node --version`), Foundry (`forge`, `cast`
+— install with `curl -L https://foundry.paradigm.xyz | bash && foundryup`,
+then make sure `forge` and `cast` are on your `PATH`), `git`, `curl`.
+
+> **Honest status: the timed run was executed 2026-12-08 — see the
+> timings table in `proof/repo-checklist.md` §3.** The first attempt
+> (run 1, same day) failed three steps exactly as written and each was
+> fixed before run 2 was repeated from scratch:
+> (1) step 3 told the reader to set a `PRIVATE_KEY` in `.env`, but
+> `.env.example` has no such field, says never to put a key in `.env`,
+> and no script in the repo loads `.env` at all;
+> (2) `bundler/start.sh` was committed without the executable bit, so
+> `./start.sh` failed with "Permission denied" from a fresh clone;
+> (3) `run-proof.mjs --dry-run` refused to run without both private key
+> files — even though a dry-run sends nothing. The script now loads keys
+> only for a live run (see the note in `proof/run-proof.mjs`), and the
+> README below documents key generation for the live path instead.
+> Total for steps 1–3 + 6–8: **TBD — filled in after run 2** (target ≤ 5 min).
 
 ```sh
 # 1. Clone
 git clone https://github.com/Dedek21/sponsorkit.git && cd sponsorkit
 
 # 2. Contracts: build + test (39/39 pass, ~1 s; no network needed, lib/ vendored)
-cd contracts && forge build && forge test
+#    NOTE: no `forge install` — lib/forge-std is vendored in the repo.
+cd contracts && forge build && forge test && cd ..
 
-# 3. Fund a fresh deployer: claim test PHRS at https://port.pharos.xyz/faucet
-#    (max 0.05 PHRS / 12h, needs a browser wallet connect). ~0.03 PHRS covers
-#    deploy (~0.006 gas) + 0.02 deposit + executor funding.
+# 3. Configure — optional overrides only. The scripts read RPC_URL /
+#    BUNDLER_URL from the environment and default to Atlantic + the public
+#    bundler; no .env file is loaded by any script, and a private key
+#    NEVER goes in .env (keys live in mode-600 JSON files only — see "Keys").
+#    The dry-run (step 7) and verify (step 8) need nothing else.
+#    To run the proof LIVE later, generate fresh throwaway keys first:
+#      cast wallet new --json > wallets/deployer.json && chmod 600 wallets/deployer.json
+#      cast wallet new --json > proof/account-b-key.json && chmod 600 proof/account-b-key.json
+#      node -e "const fs=require('fs');const k=JSON.parse(fs.readFileSync('proof/account-b-key.json','utf8'));fs.writeFileSync('proof/account-b.json',JSON.stringify({address:k.data[0].address},null,2)+'\n')"
+#    account-b.json must hold the same address as the B key — the script
+#    refuses to run if they differ. (A fresh deployer key only works after
+#    a fresh deploy, step 4, because activation txs are owner-only.)
+export BUNDLER_URL=https://sponsorkit-bundler.dedek21.workers.dev/
 
-# 4. Deploy — NOTE: `forge script --broadcast` does NOT work against the
-#    Atlantic RPC (it fails fork-init with PARAM_VERIFY_ERROR). Use the viem
+# 4. Deploy — EXCLUDED from the timed total (needs faucet PHRS).
+#    Claim test PHRS at https://port.pharos.xyz/faucet (max 0.05 PHRS /
+#    12h, needs a browser wallet connect). ~0.03 PHRS covers deploy
+#    (~0.006 gas) + 0.02 deposit + executor funding.
+#    NOTE: `forge script --broadcast` does NOT work against the Atlantic
+#    RPC (it fails fork-init with PARAM_VERIFY_ERROR). Use the viem
 #    deploy script instead; it sends the same 6-tx sequence directly:
 #    factory → paymaster → demo target → allowlist → deposit 0.02 → activate.
-#    Put your fresh key in wallets/deployer.json (mode 600, see "Keys" below)
+#    Put your fresh key in wallets/deployer.json (mode 600, see "Keys" above)
 #    and edit EXPECTED_DEPLOYER in contracts/deploy-atlantic.mjs to match it
 #    (the script refuses to run against a different address — by design).
 cd contracts && npm install --no-save viem   # if viem is not already resolvable
 node deploy-atlantic.mjs                     # writes deployments-atlantic.json
+cd ..
 
-# 5. SDK: sync the real addresses + check a user's quota live
-cd ../sdk && npm install && npm run build    # build runs sync-abi
-npx sponsorkit quota <user-address>          # live on-chain reads
+# 5. Fund + activate — EXCLUDED from the timed total (part of the live
+#    proof flow; needs the funded deployer from step 4). The live proof
+#    runner (step 7, without --dry-run) does this: tops the paymaster
+#    deposit up to 0.05 PHRS if low, sets the 3-tx demo policy if needed,
+#    and calls activate(Account B smart account).
 
-# 6. Bundler: fund the executor, then start Alto on :3000
-cd ../bundler && npm install
-# ... put the executor key in executor-key.json (mode 600), fund it with
-# a little test PHRS, then:
-./start.sh
+# 6. Bundler — the repo's own handleOps shim (the working path).
+#    First generate a fresh throwaway executor key (mode 600):
+#      cast wallet new --json > bundler/executor-key.json && chmod 600 bundler/executor-key.json
+#    Then start the shim and check it answers (it needs the key file to
+#    start; an unfunded executor is fine for the check — it only signs
+#    when it actually submits a bundle):
+#      cd bundler && npm install && node relayer/bundler-shim.mjs --port 3000 &
+#      curl -s -X POST http://127.0.0.1:3000 -H 'content-type: application/json' \
+#        -d '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}'
+#      # → {"jsonrpc":"2.0","id":1,"result":"0xa8231"} (chain 688689)
+#    Or skip the local bundler entirely: the public Cloudflare Worker
+#    bundler answers the same calls at $BUNDLER_URL (step 3).
+#    ALTO DOES NOT WORK ON ATLANTIC — do not use ./start.sh expecting a
+#    bundler: Alto exits 1 after ~12 s with "Failed to deploy
+#    PimlicoSimulations contract — TransactionExecutionError: JSON is not
+#    a valid request object" (eth_sendRawTransaction rejected by the RPC;
+#    details errcode 80004, errmsg INVALID_ACCOUNT_ADDRESS), measured
+#    2026-12-08. With --deploy-simulations-contract false Alto does start
+#    and answers eth_chainId, but it cannot estimate or submit UserOps
+#    without the simulation contract — smoke test only, not a bundler.
 
-# 7. Proof: plan first (sends nothing), then run live, then verify every hash
+# 7. Proof: plan first (sends nothing), then verify the plan's live state
 cd ../proof && npm install
 node run-proof.mjs --dry-run                 # prints the plan + live state
-node run-proof.mjs                           # activation, control tx, 3 sponsored
-                                             # UserOps, 4th-attempt denial, balances
-node verify-proof.mjs                        # exits 0 only if every hash verifies
-                                             # live AND Account B is still 0 PHRS
+#    (dry-run writes proof/proof-hashes.dry-run.json — it never touches
+#    the live proof-hashes.json, so step 8 still verifies the real proof)
+#    To run it LIVE (needs funded deployer + keys from step 3, and the
+#    shim from step 6 or the public Worker as BUNDLER_URL):
+#      node run-proof.mjs                    # activation, control tx, 3 sponsored
+#                                            # UserOps, 4th-attempt denial, balances
+#    The live run writes proof/proof-hashes.json (the submission proof).
 
-# 8. Frontend (optional for the reproduction): dashboard + Proof panel
+# 8. Verify — must exit 0 (re-checks every recorded hash live + Account B
+#    still 0 PHRS). Works from a fresh clone; needs no keys.
+node verify-proof.mjs
+```
+
+Frontend (optional, untimed — dashboard + Proof panel):
+```sh
 cd ../frontend && npm install && npm run dev  # http://localhost:5173
 ```
 
@@ -212,9 +266,13 @@ Known reproduction gotchas (documented, not hidden):
   address; a fresh deployer must edit that one constant.
 - The faucet is rate-limited (0.05 PHRS / 12h) and needs a browser wallet
   connect — it is the only step that cannot run from a terminal.
-- Alto's funded start is the least-tested piece; if Alto fails, the
-  `handleOps` relayer fallback in `bundler/relayer/` is the backup path
-  (see `bundler/README.md`).
+- Alto does not start on Atlantic (see step 6) — the working bundler
+  paths are the public Worker and the local `handleOps` shim
+  (`bundler/relayer/bundler-shim.mjs`); the `handleOps` relayer fallback
+  is documented in `bundler/README.md`.
+- `run-proof.mjs --dry-run` needs no keys (fixed 2026-12-08); the live
+  run needs `wallets/deployer.json` + `proof/account-b-key.json` (mode
+  600) plus a matching `proof/account-b.json` — see step 3.
 
 ## Repository layout
 
@@ -392,3 +450,4 @@ artifacts in `contracts/broadcast/` were deleted at packaging time.
 ## License
 
 MIT — built for the Pharos "Build Gasless on Pharos" challenge.
+

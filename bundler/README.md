@@ -51,32 +51,38 @@ mainnet, no real money, never the user's wallets.
   balance minimal and record every spend; do not waste claims on retries.
 - Faucet claim for this executor is pending with the parent agent.
 
-## 1. Alto (primary bundler)
+## 1. Alto — DOES NOT WORK on Atlantic (do not use as the bundler)
 
 ```bash
-./start.sh            # port 3000, standard ERC-4337 JSON-RPC
+./start.sh            # port 3000 — FAILS on Atlantic, see below
 ```
 
-Any 4337 client can point at `http://127.0.0.1:3000`
-(`eth_sendUserOperation`, `eth_getUserOperationReceipt`,
-`eth_supportedEntryPoints`, `eth_estimateUserOperationGas`, …).
+The working bundler paths are the public Cloudflare Worker (see
+`bundler/public-endpoint.json`) and the local shim (§3). Alto is kept
+in the repo for reference and for chains where its simulation contracts
+can deploy; on Atlantic it cannot start (default) or cannot estimate
+(`--deploy-simulations-contract false`).
+Note: `start.sh` is committed mode 100644 — the snapshot push used for
+this repo cannot carry file modes — so invoke it as `bash start.sh` if
+you ever run it directly.
 
-### Start result (2026-12-08, unfunded executor)
+### Start result (2026-12-08, unfunded executor) — DEFAULT START FAILS
 
-- ✅ Alto **boots and serves RPC**: `eth_supportedEntryPoints` →
+- ❌ Default `./start.sh` (fresh clone, unfunded throwaway executor) exits 1
+  after ~12 s: `Failed to deploy PimlicoSimulations contract —
+  TransactionExecutionError: JSON is not a valid request object`
+  (eth_sendRawTransaction rejected by the RPC; details errcode 80004,
+  errmsg `INVALID_ACCOUNT_ADDRESS`). Measured again in the 5-minute
+  reproduction run 1 (2026-12-08). Alto never starts serving.
+- ✅ With `--deploy-simulations-contract false` Alto **does boot and serve
+  RPC**: `eth_supportedEntryPoints` →
   `["0x0000000071727De22E5E9d8BAf0edAc6f37da032"]`,
-  `eth_chainId` → `0xa8231` (688689). No `--chain-type` override needed;
-  `default` works on Atlantic.
-- ⚠️ Default start **fails without a utility key**:
-  `Error: Cannot deploy entryPoint simulations without utility-private-key`.
-  Fix: `start.sh` now passes `--utility-private-key` (same key as executor).
-  That deploy costs gas, so the funded start is still untested — it is
-  **blocked on the 0 PHRS executor balance**, not on config.
+  `eth_chainId` → `0xa8231` (688689) — verified in repro run 1. No
+  `--chain-type` override needed; `default` works on Atlantic. But
+  estimation via simulations will not work in that mode, so it cannot
+  estimate or submit UserOps — smoke test only, not a bundler.
 - ⚠️ `--min-executor-balance` takes **wei**, not ETH (`0.01` → BigInt error).
   Flag removed; re-add as wei if needed.
-- Smoke test without funding: `./start.sh --deploy-simulations-contract false`
-  (skips the simulation deploy + utility-key requirement; estimation via
-  simulations will not work in that mode — only use it to prove the RPC serves).
 
 ### Start result (2026-12-08, funded executor) — FAILED on Atlantic
 

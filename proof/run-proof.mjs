@@ -80,6 +80,15 @@ const BUNDLER_URL =
   process.env.BUNDLER_URL ||
   (bundlerFlag >= 0 ? args[bundlerFlag + 1] : "http://localhost:3000");
 
+// A dry-run must NEVER overwrite the live proof file: it writes its plan
+// artifact to proof-hashes.dry-run.json instead. (Before this fix a dry-run
+// clobbered proof-hashes.json with dryRun:true, and verify-proof.mjs then
+// refused to verify it — the README's step 7 broke its own step 8.
+// Fixed 2026-12-08 during the 5-minute reproduction run 1.)
+const SAVE_PATH = DRY_RUN
+  ? join(DIR, "proof-hashes.dry-run.json")
+  : OUT_PATH;
+
 const pharosAtlantic = {
   id: CHAIN_ID,
   name: "Pharos Atlantic Testnet",
@@ -156,29 +165,44 @@ const loadKey = (path, desc) => {
   if (!pk || !addr) fail(`${desc} key file has no privateKey/address.`);
   return { pk, addr };
 };
-const accountAKey = loadKey(
-  join(DIR, "..", "wallets", "deployer.json"),
-  "Account A (deployer)"
-);
-const accountBKey = loadKey(join(DIR, "account-b-key.json"), "Account B");
 const accountB = JSON.parse(readFileSync(join(DIR, "account-b.json"), "utf8"));
-if (accountB.address.toLowerCase() !== accountBKey.addr.toLowerCase())
-  fail("account-b.json address does not match account-b-key.json — fix before running.");
+
+// Keys are only needed for the LIVE run (signing + sending). A dry-run is
+// read-only — plan + live state — so it must work from a fresh clone with
+// no key files present. (A fresh clone has neither wallets/deployer.json
+// nor proof/account-b-key.json; both are gitignored by design. Before this
+// change the script refused to run even --dry-run without both keys, which
+// broke the README's 5-minute reproduction path — fixed 2026-12-08.)
+let accountA = null;
+let accountBSigner = null;
+let walletA = null;
+if (!DRY_RUN) {
+  const accountAKey = loadKey(
+    join(DIR, "..", "wallets", "deployer.json"),
+    "Account A (deployer)"
+  );
+  const accountBKey = loadKey(join(DIR, "account-b-key.json"), "Account B");
+  if (accountB.address.toLowerCase() !== accountBKey.addr.toLowerCase())
+    fail("account-b.json address does not match account-b-key.json — fix before running.");
+  accountA = privateKeyToAccount(accountAKey.pk);
+  accountBSigner = privateKeyToAccount(accountBKey.pk);
+  walletA = createWalletClient({
+    chain: pharosAtlantic,
+    transport: http(RPC_URL),
+    account: accountA,
+  });
+  if (accountA.address.toLowerCase() !== deployments.deployer.toLowerCase()) {
+    console.warn(
+      `WARNING: deployer key address ${accountA.address} != deployments.deployer ${deployments.deployer}. ` +
+        `Activation txs are owner-only; they will revert unless this key owns the paymaster.`
+    );
+  }
+}
+// Display address for Account A: the key's address on a live run, the
+// deployments record's address in dry-run (no key loaded).
+const accountAAddress = DRY_RUN ? deployments.deployer : accountA.address;
 
 const publicClient = createPublicClient({ chain: pharosAtlantic, transport: http(RPC_URL) });
-const accountA = privateKeyToAccount(accountAKey.pk);
-const accountBSigner = privateKeyToAccount(accountBKey.pk);
-const walletA = createWalletClient({
-  chain: pharosAtlantic,
-  transport: http(RPC_URL),
-  account: accountA,
-});
-if (accountA.address.toLowerCase() !== deployments.deployer.toLowerCase()) {
-  console.warn(
-    `WARNING: deployer key address ${accountA.address} != deployments.deployer ${deployments.deployer}. ` +
-      `Activation txs are owner-only; they will revert unless this key owns the paymaster.`
-  );
-}
 
 const PAYMASTER = deployments.paymaster;
 const FACTORY = deployments.factory;
@@ -211,7 +235,7 @@ const record = {
   bundler: BUNDLER_URL,
   explorer: EXPLORER,
   entryPoint: ENTRYPOINT,
-  accountA: accountA.address,
+  accountA: accountAAddress,
   accountB: accountB.address,
   deployments: {
     factory: FACTORY,
@@ -221,7 +245,7 @@ const record = {
   },
   steps: {},
 };
-const save = () => writeFileSync(OUT_PATH, JSON.stringify(record, null, 2) + "\n");
+const save = () => writeFileSync(SAVE_PATH, JSON.stringify(record, null, 2) + "\n");
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -403,7 +427,7 @@ async function waitForUserOpReceipt(userOpHash, tries = 60) {
 // ---------------------------------------------------------------------------
 async function main() {
   console.log(`SponsorKit proof run — ${DRY_RUN ? "DRY RUN (nothing sent)" : "LIVE"}`);
-  console.log(`  Account A (sponsor/deployer): ${accountA.address}`);
+  console.log(`  Account A (sponsor/deployer): ${accountAAddress}`);
   console.log(`  Account B (sponsored user):   ${accountB.address}`);
   console.log(`  Paymaster: ${PAYMASTER}  Factory: ${FACTORY}  DemoTarget: ${DEMO}`);
   console.log(`  Bundler: ${BUNDLER_URL}  RPC: ${RPC_URL}`);
@@ -636,7 +660,7 @@ async function main() {
   if (!phrsStillZero && !DRY_RUN) console.warn("  WARNING: Account B PHRS is not 0 — gasless proof is INVALID.");
 
   save();
-  console.log(`\nWrote ${OUT_PATH}`);
+  console.log(`\nWrote ${SAVE_PATH}`);
   if (DRY_RUN) console.log("Dry run complete — nothing was sent on-chain.");
 }
 
